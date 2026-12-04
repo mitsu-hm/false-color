@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FALSE COLOR — Optical Stealth Puzzle</title>
+  <meta name="description" content="A perception-stealth puzzle game focused on color theory, multi-observer logic, and consequential environmental manipulation.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="brand-section">
+      <h1>FALSE COLOR</h1>
+      <span class="tagline">One World. Three Eyes. Infinite Lies.</span>
+    </div>
+    <div class="header-actions">
+      <button id="btnTutorialToggle" class="btn-nav active" title="Toggle Interactive Tutorial">🎓 Tutorial Mode</button>
+      <select id="levelSelect" class="select-chamber" title="Select Chamber">
+        <option value="0">Chamber 01: The Object That Must Not Exist</option>
+        <option value="1">Chamber 02: The Red Room</option>
+        <option value="2">Chamber 03: The Filter Lie</option>
+      </select>
+      <button id="btnManual" class="btn-nav" title="View Scientific Briefing">📖 Theory Manual</button>
+      <button id="btnSound" class="btn-nav" title="Toggle Sound">🔊 Audio: ON</button>
+      <button id="btnRestart" class="btn-nav" title="Reset Chamber (Hotkey: R)">↺ Reset [R]</button>
+    </div>
+  </header>
+
+  <!-- Interactive Guided Tutorial Strip -->
+  <section class="tutorial-banner" id="tutorialBanner">
+    <div class="tutorial-step-info">
+      <span class="tutorial-step-tag" id="tutorialStepTag">Tutorial // Step 1 of 5: Operative Movement</span>
+      <p class="tutorial-step-text" id="tutorialStepText">
+        Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to maneuver your operative. Move toward the optical terminal at the top-center to inspect the light source.
+      </p>
+    </div>
+    <div class="tutorial-controls">
+      <button class="btn-tutorial" id="btnTutorialPrev" title="Previous Step">← Back</button>
+      <button class="btn-tutorial primary" id="btnTutorialNext" title="Next Step">Next Step →</button>
+      <button class="btn-tutorial" id="btnTutorialDismiss" title="Dismiss Tutorial">Close ✕</button>
+    </div>
+  </section>
+
+  <!-- Main Grid: Viewport & Telemetry -->
+  <main>
+    <!-- Left Column: Canvas Viewport & Lens Controls -->
+    <section class="viewport-column">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="768" height="576"></canvas>
+      </div>
+
+      <!-- Spectral Lens Toolbar -->
+      <nav class="lens-toolbar" aria-label="Spectral Lens Modes">
+        <div class="lens-mode-buttons">
+          <button class="btn-lens-mode active" data-mode="normal" id="modeNormal" title="Hotkey: 1">[1] Normal Vision</button>
+          <button class="btn-lens-mode" data-mode="sentinel" id="modeSentinel" title="Hotkey: 2">[2] Sentinel (Hue)</button>
+          <button class="btn-lens-mode" data-mode="hound" id="modeHound" title="Hotkey: 3">[3] Hound (Lumen Heat)</button>
+          <button class="btn-lens-mode" data-mode="contrast" id="modeContrast" title="Hotkey: 4">[4] Contrast Engine</button>
+        </div>
+        <div class="controls-legend">
+          <kbd>WASD</kbd> Move | <kbd>E</kbd> Interact | <kbd>1-4</kbd> Lens | <kbd>R</kbd> Reset
+        </div>
+      </nav>
+    </section>
+
+    <!-- Right Column: Scientific Telemetry Sidebar -->
+    <aside class="telemetry-column">
+      <div class="telemetry-title-bar">
+        <h2>OPTICAL TELEMETRY</h2>
+        <span class="telemetry-indicator" id="telemetryStatus">ACTIVE // SYNCHRONIZED</span>
+      </div>
+
+      <!-- Chamber Mission Summary -->
+      <div class="mission-card">
+        <span class="mission-name" id="missionTitle">01. The Object That Must Not Exist</span>
+        <p class="mission-brief" id="missionObjective">Neutralize observer detection on the resonance prism. Extract artifact and reach the vault exit.</p>
+        <div class="mission-metrics">
+          <span>Actions: <strong id="moveCounter">0</strong></span>
+          <span>Elapsed: <strong id="timeCounter">0.0s</strong></span>
+          <span>Shard: <strong id="shardStatus" style="color:var(--color-magenta);">Not Found</strong></span>
+        </div>
+      </div>
+
+      <!-- Target Color Composition -->
+      <div class="sensor-module">
+        <div class="module-header">
+          <span class="module-title">Target Spectral Composition</span>
+          <span class="module-value" id="targetHex">#FFB000</span>
+        </div>
+        <div class="color-readout-row">
+          <div class="color-swatch-box" id="targetSwatch" style="background-color: #ffb000;"></div>
+          <div class="channel-bars">
+            <div class="channel-line">
+              <span class="ch-label" style="color:var(--color-alert);">R</span>
+              <div class="channel-track"><div class="channel-fill r" id="barR" style="width: 100%;"></div></div>
+              <span id="valR" style="width: 32px; text-align:right;">1.00</span>
+            </div>
+            <div class="channel-line">
+              <span class="ch-label" style="color:var(--color-safe);">G</span>
+              <div class="channel-track"><div class="channel-fill g" id="barG" style="width: 65%;"></div></div>
+              <span id="valG" style="width: 32px; text-align:right;">0.65</span>
+            </div>
+            <div class="channel-line">
+              <span class="ch-label" style="color:var(--color-accent);">B</span>
+              <div class="channel-track"><div class="channel-fill b" id="barB" style="width: 0%;"></div></div>
+              <span id="valB" style="width: 32px; text-align:right;">0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hue Spectrum Analyzer -->
+      <div class="sensor-module">
+        <div class="module-header">
+          <span class="module-title">Hue Classification (Sentinel)</span>
+          <span class="module-value" id="hueDegrees">39.0° [AMBER]</span>
+        </div>
+        <canvas id="spectrumCanvas" class="spectrum-canvas" width="300" height="24"></canvas>
+        <div class="meter-sublabels">
+          <span>0° Red</span>
+          <span>120° Green</span>
+          <span>240° Blue</span>
+          <span>360°</span>
+        </div>
+      </div>
+
+      <!-- Relative Luminance (Lumen Hound) -->
+      <div class="sensor-module">
+        <div class="module-header">
+          <span class="module-title">Relative Luminance Y (Hound)</span>
+          <span class="module-value" id="lumenValue">Y = 0.677</span>
+        </div>
+        <div class="meter-row">
+          <div class="meter-track">
+            <div class="meter-fill" id="lumenBar" style="width: 67%;"></div>
+            <div class="meter-marker" id="lumenThresholdMarker" style="left: 42%;" title="Threshold: 0.42"></div>
+          </div>
+          <div class="meter-sublabels">
+            <span>0.00 (Zero)</span>
+            <span style="color:var(--color-alert);">Max: 0.42</span>
+            <span>1.00 (Max)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Local Contrast (Contrast Engine) -->
+      <div class="sensor-module">
+        <div class="module-header">
+          <span class="module-title">Local Contrast ΔC (Engine)</span>
+          <span class="module-value" id="contrastValue">ΔC = 0.582</span>
+        </div>
+        <div class="meter-row">
+          <div class="meter-track">
+            <div class="meter-fill" id="contrastBar" style="width: 58%;"></div>
+            <div class="meter-marker" id="contrastThresholdMarker" style="left: 35%;" title="Threshold: 0.35"></div>
+          </div>
+          <div class="meter-sublabels">
+            <span>0.00 (Match)</span>
+            <span style="color:var(--color-safe);">Max: 0.35</span>
+            <span>1.00 (Max)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observer Detection Matrix -->
+      <div class="sensor-module">
+        <div class="module-header">
+          <span class="module-title">Observer Security Sensors</span>
+          <span class="module-value" id="activeThreatSummary" style="color: var(--color-safe);">ARMED</span>
+        </div>
+        
+        <div class="observer-item" id="rowSentinel">
+          <div class="observer-label-row">
+            <span>🔴 Chromatic Sentinel</span>
+            <span class="status-tag safe" id="badgeSentinel">SAFE</span>
+          </div>
+          <div class="meter-track" style="height: 4px;">
+            <div class="meter-fill" id="threatSentinel" style="width: 0%; background: var(--color-warn);"></div>
+          </div>
+        </div>
+
+        <div class="observer-item" id="rowHound">
+          <div class="observer-label-row">
+            <span>🟡 Lumen Hound</span>
+            <span class="status-tag safe" id="badgeHound">SAFE</span>
+          </div>
+          <div class="meter-track" style="height: 4px;">
+            <div class="meter-fill" id="threatHound" style="width: 0%; background: var(--color-accent);"></div>
+          </div>
+        </div>
+
+        <div class="observer-item" id="rowContrast">
+          <div class="observer-label-row">
+            <span>🟢 Contrast Engine</span>
+            <span class="status-tag safe" id="badgeContrast">SAFE</span>
+          </div>
+          <div class="meter-track" style="height: 4px;">
+            <div class="meter-fill" id="threatContrast" style="width: 0%; background: var(--color-safe);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perceptual Debt Module -->
+      <div class="sensor-module" id="perceptualDebtBox" style="display:none;">
+        <div class="module-header">
+          <span class="module-title" style="color: var(--color-warn);">⚡ Perceptual Debt</span>
+          <span class="module-value" id="debtStatus">IDLE</span>
+        </div>
+        <p class="debt-callout" id="debtExplanation">
+          Facility compensator active: reducing foreground light causes background tiles to auto-brighten, impacting local contrast.
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Modal: Chamber Cleared (Victory) -->
+  <div class="modal-layer" id="modalVictory">
+    <div class="modal-dialog">
+      <div class="modal-title-bar success">
+        <h3>CHAMBER COMPLETED</h3>
+        <span style="font-family: var(--font-mono); font-size: var(--type-down-1); color: var(--color-safe);">SUCCESS</span>
+      </div>
+      <div class="modal-body">
+        <p id="victoryMessage">You successfully bypassed all observers and extracted the artifact.</p>
+        
+        <div class="medals-grid">
+          <div class="medal-box unlocked" id="medalCompletion">
+            <span class="symbol">🏆</span>
+            <span>Completion</span>
+          </div>
+          <div class="medal-box" id="medalEfficiency">
+            <span class="symbol">⚡</span>
+            <span>Efficiency</span>
+          </div>
+          <div class="medal-box" id="medalDiscovery">
+            <span class="symbol">💎</span>
+            <span>Prism Shard</span>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-panel-subtle); border-left: 3px solid var(--color-accent); padding: 10px 14px;">
+          <strong style="color: var(--color-accent); font-family: var(--font-mono); display:block; margin-bottom: 2px;">Color Principle:</strong>
+          <span id="victoryPrincipleText">Decoupling Hue from Luminance</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnVictoryReplay">Replay [R]</button>
+        <button class="btn-primary" id="btnVictoryNext">Next Chamber →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Facility Lockdown (Failure) -->
+  <div class="modal-layer" id="modalLockdown">
+    <div class="modal-dialog">
+      <div class="modal-title-bar danger">
+        <h3>FACILITY LOCKDOWN</h3>
+        <span style="font-family: var(--font-mono); font-size: var(--type-down-1); color: var(--color-alert);">ALARM TRIPPED</span>
+      </div>
+      <div class="modal-body">
+        <p id="lockdownReason" style="color: var(--color-alert); font-family: var(--font-mono);">
+          ALERT: Chromatic Sentinel identified forbidden hue.
+        </p>
+        <p>
+          Optical sensors detected an anomaly in the target object. Reconfigure illumination, filters, or context before extracting.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnLockdownRetry">Instant Retry [R]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Optical Theory Manual -->
+  <div class="modal-layer" id="modalManual">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-title-bar">
+        <h3>OPTICAL RESEARCH MANUAL</h3>
+        <button class="btn-secondary" id="btnCloseManual" style="padding: 2px 8px;">✕</button>
+      </div>
+      <div class="modal-body" style="max-height: 420px; overflow-y: auto;">
+        <h4>1. Additive RGB Superposition</h4>
+        <p>Combining light beams adds spectral channels. Red + Green = Yellow (~60° Hue). Green + Blue = Cyan (~180° Hue). Blue + Red = Magenta (~300° Hue).</p>
+
+        <h4>2. Subtractive CMY Filtering</h4>
+        <p>Filters selectively absorb complementary wavelengths: Cyan absorbs Red; Magenta absorbs Green; Yellow absorbs Blue. Stacking Cyan and Yellow leaves only Green light.</p>
+
+        <h4>3. Photometric Relative Luminance (Y)</h4>
+        <p>Human vision and optical sensors perceive Green as much brighter than Red or Blue. Formula: <code>Y = 0.2126*R + 0.7152*G + 0.0722*B</code>.</p>
+
+        <h4>4. The Three Observers</h4>
+        <p>• <strong>Sentinel:</strong> Evaluates Hue angle in [0°, 360°). Ignores brightness.<br>
+           • <strong>Lumen Hound:</strong> Evaluates photometric luminance Y. Ignores hue.<br>
+           • <strong>Contrast Engine:</strong> Evaluates local target-to-background contrast ΔC.</p>
+
+        <h4>5. Perceptual Debt</h4>
+        <p>Altering one light parameter causes deterministic reactions elsewhere. Dimming primary lights causes the facility to auto-compensate background brightness, shifting contrast ratios!</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnOkManual">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/color-model.js"></script>
+  <script src="js/observers.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/level-data.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
